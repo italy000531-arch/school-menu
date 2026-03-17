@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>3月幼兒餐點表 - 茱莉亞幼兒園</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap');
+        body { 
+            font-family: 'Noto Sans TC', sans-serif; 
+            overflow: hidden;
+            background-color: #f8fafc;
+            touch-action: none; 
+        }
+        .calendar-transition {
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .active-scale:active { transform: scale(0.98); }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo, useRef } = React;
+
+        const Icon = ({ name, size = 18, className = "" }) => {
+            useEffect(() => { if(window.lucide) window.lucide.createIcons(); }, []);
+            return <i data-lucide={name} style={{ width: size, height: size }} className={className}></i>;
+        };
+
+        const menuData = [
+            { week: "第一週", dates: [
+                { id: "0302", day: "03/02", weekday: "一", breakfast: "雞茸玉米粥", lunch: { main: "白飯", dish1: "芹炒魚丁", side1: "客家小炒", side2: "季節時蔬", soup: "大頭菜肉絲湯", fruit: "時令水果" }, snack: "茄汁鯖魚麵" },
+                { id: "0303", day: "03/03", weekday: "二", breakfast: "油豆腐細粉", lunch: { main: "五穀飯", dish1: "馬鈴薯燉肉", side1: "蔥花蛋", side2: "季節時蔬", soup: "海帶芽味噌湯", fruit: "時令水果" }, snack: "銀絲卷、豆漿" },
+                { id: "0304", day: "03/04", weekday: "三", breakfast: "鮪魚吐司、牛奶", lunch: { main: "胚芽飯", dish1: "三杯雞", side1: "家常豆腐", side2: "季節時蔬", soup: "黃豆芽排骨湯", fruit: "時令水果" }, snack: "海鮮麵" },
+                { id: "0305", day: "03/05", weekday: "四", breakfast: "雜糧饅頭、豆漿", lunch: { main: "義大利肉醬麵", dish1: "龍鳳腿", side1: "燙花椰菜", side2: "", soup: "馬鈴薯蘑菇濃湯", fruit: "時令水果" }, snack: "飯糰(蔥花蛋)、味噌湯" },
+                { id: "0306", day: "03/06", weekday: "五", breakfast: "白菜雲吞麵", lunch: { main: "地瓜飯", dish1: "蒜泥白肉", side1: "紅燒豆包", side2: "季節時蔬", soup: "香菇雞湯", fruit: "時令水果" }, snack: "關東煮" },
+            ]},
+            { week: "第二週", dates: [
+                { id: "0309", day: "03/09", weekday: "一", breakfast: "銀魚什錦粥", lunch: { main: "白飯", dish1: "滷香菇絞肉", side1: "紅蘿蔔炒肉絲", side2: "季節時蔬", soup: "青木瓜排骨湯", fruit: "時令水果" }, snack: "八寶粥" },
+                { id: "0310", day: "03/10", weekday: "二", breakfast: "培根吐司、牛奶", lunch: { main: "五穀飯", dish1: "滷翅小腿", side1: "韭炒天婦羅", side2: "季節時蔬", soup: "蔬菜湯", fruit: "時令水果" }, snack: "沙茶魷魚羹麵" },
+                { id: "0311", day: "03/11", weekday: "三", breakfast: "肉燥陽春麵", lunch: { main: "胚芽飯", dish1: "糖醋魚條", side1: "培根炒時蔬", side2: "季節時蔬", soup: "南瓜雞絲湯", fruit: "時令水果" }, snack: "綠豆湯、叮噹蛋糕" },
+                { id: "0312", day: "03/12", weekday: "四", breakfast: "菜包、豆漿", lunch: { main: "水餃", dish1: "涼拌海帶絲", side1: "小黃瓜", side2: "燙油豆腐", soup: "酸辣湯", fruit: "時令水果" }, snack: "粿仔條" },
+                { id: "0313", day: "03/13", weekday: "五", breakfast: "鍋燒意麵", lunch: { main: "地瓜飯", dish1: "咖哩蘋果雞", side1: "芹炒豆皮", side2: "季節時蔬", soup: "菜心排骨湯", fruit: "時令水果" }, snack: "紅豆麵包、牛奶" },
+            ]},
+            { week: "第三週", dates: [
+                { id: "0316", day: "03/16", weekday: "一", breakfast: "皮蛋瘦肉粥", lunch: { main: "白飯", dish1: "五香肉醬", side1: "紅蘿蔔絲炒蛋", side2: "季節時蔬", soup: "蘿蔔排骨湯", fruit: "時令水果" }, snack: "綠豆芋圓湯、蘇打餅" },
+                { id: "0317", day: "03/17", weekday: "二", breakfast: "果醬吐司、牛奶", lunch: { main: "五穀飯", dish1: "花生雞丁", side1: "香菇烤麩", side2: "季節時蔬", soup: "蔬菜豆腐湯", fruit: "時令水果" }, snack: "蘿蔔糕湯" },
+                { id: "0318", day: "03/18", weekday: "三", breakfast: "榨菜肉絲麵", lunch: { main: "胚芽飯", dish1: "炸豬排", side1: "紅燒豆腐", side2: "季節時蔬", soup: "昆布排骨湯", fruit: "時令水果" }, snack: "小籠包、牛奶" },
+                { id: "0319", day: "03/19", weekday: "四", breakfast: "饅頭夾蛋、豆漿", lunch: { main: "咖哩雞肉燴飯", dish1: "滷小翅腿", side1: "燙花椰菜", side2: "海芽味噌豆腐湯", fruit: "時令水果" }, snack: "味噌拉麵" },
+                { id: "0320", day: "03/20", weekday: "五", breakfast: "廣東粥", lunch: { main: "地瓜飯", dish1: "梅干扣肉", side1: "什錦蔬菜蛋", side2: "季節時蔬", soup: "番茄蔬菜蛋花湯", fruit: "時令水果" }, snack: "蜂蜜蛋糕、決明子茶" },
+            ]},
+            { week: "第四週", dates: [
+                { id: "0323", day: "03/23", weekday: "一", breakfast: "香菇蔬菜粥", lunch: { main: "白飯", dish1: "香酥銀魚", side1: "洋蔥肉絲", side2: "季節時蔬", soup: "紫菜蛋花湯", fruit: "時令水果" }, snack: "茶葉蛋、紫菜湯" },
+                { id: "0324", day: "03/24", weekday: "二", breakfast: "古早味米粉湯", lunch: { main: "胚芽飯", dish1: "紅燒爌肉", side1: "酸菜麵腸", side2: "季節時蔬", soup: "蛤蜊雞湯", fruit: "時令水果" }, snack: "紅豆湯、珍珠麵包" },
+                { id: "0325", day: "03/25", weekday: "三", breakfast: "果醬吐司、牛奶", lunch: { main: "五穀飯", dish1: "滷排骨", side1: "麻婆豆腐", side2: "季節時蔬", soup: "大頭菜肉絲湯", fruit: "時令水果" }, snack: "鍋燒烏龍麵" },
+                { id: "0326", day: "03/26", weekday: "四", breakfast: "貢丸冬粉", lunch: { main: "海鮮炒麵", dish1: "花枝丸", side1: "季節時蔬", side2: "", soup: "枸杞雞湯", fruit: "時令水果" }, snack: "黑糖饅頭、牛奶" },
+                { id: "0327", day: "03/27", weekday: "五", breakfast: "鮪魚饅頭、豆漿", lunch: { main: "地瓜飯", dish1: "香酥雞丁", side1: "什錦蔬菜炒蛋", side2: "季節時蔬", soup: "玉米排骨湯", fruit: "時令水果" }, snack: "玉米濃湯、白吐司" },
+            ]},
+            { week: "第五週", dates: [
+                { id: "0330", day: "03/30", weekday: "一", breakfast: "麥片肉絲蔬菜粥", lunch: { main: "白飯", dish1: "滷絞肉", side1: "洋蔥肉絲炒蛋", side2: "季節時蔬", soup: "黃瓜貢丸湯", fruit: "時令水果" }, snack: "綠豆湯、蔬菜餅乾" },
+                { id: "0331", day: "03/31", weekday: "二", breakfast: "銀魚蛋吐司、牛奶", lunch: { main: "胚芽飯", dish1: "蔥爆肉絲", side1: "香菇麵輪", side2: "季節時蔬", soup: "蔬菜蛋花湯", fruit: "時令水果" }, snack: "米苔目湯" },
+            ]}
+        ];
+
+        const allDates = menuData.flatMap(w => w.dates);
+
+        function MealCard({ title, iconName, color, content }) {
+            const gradients = {
+                amber: "from-amber-400 to-orange-500",
+                indigo: "from-indigo-500 to-blue-600"
+            };
+            return (
+                <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                    <div className={`bg-gradient-to-r ${gradients[color]} px-4 py-1.5 flex items-center gap-2`}>
+                        <Icon name={iconName} size={14} className="text-white" />
+                        <h4 className="text-[11px] font-black text-white leading-none tracking-widest uppercase">{title}</h4>
+                    </div>
+                    <div className="p-3.5 px-5">
+                        <p className="text-[15px] font-black text-slate-800 leading-tight">{content}</p>
+                    </div>
+                </div>
+            );
+        }
+
+        function LunchCard({ lunch }) {
+            const items = [
+                { label: "主食", value: lunch.main, color: "bg-emerald-500" },
+                { label: "主菜", value: lunch.dish1, color: "bg-orange-500" },
+                { label: "副菜", value: `${lunch.side1}${lunch.side2 ? ' / ' + lunch.side2 : ''}`, color: "bg-blue-500" },
+                { label: "湯品", value: lunch.soup || "本日無供湯", color: "bg-purple-500" },
+                { label: "水果", value: lunch.fruit, color: "bg-pink-500" },
+            ];
+            return (
+                <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                    <div className="bg-gradient-to-r from-emerald-500 to-teal-500 px-4 py-1.5 flex items-center gap-2">
+                        <Icon name="sun" size={14} className="text-white" />
+                        <h4 className="text-[11px] font-black text-white leading-none tracking-widest">午餐 11:30</h4>
+                    </div>
+                    <div className="p-3.5 px-5 space-y-2">
+                        {items.map(i => (
+                            <div key={i.label} className="flex items-center gap-3">
+                                <span className={`text-[9px] font-black px-1.5 py-0.5 rounded text-white shrink-0 ${i.color}`}>{i.label}</span>
+                                <span className="text-[15px] font-black text-slate-800 truncate">{i.value}</span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        function App() {
+            const [selectedId, setSelectedId] = useState("");
+            const [viewMode, setViewMode] = useState('day');
+            const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+            
+            const mainStartX = useRef(0);
+            const calStartY = useRef(0);
+
+            useEffect(() => {
+                const now = new Date();
+                const m = String(now.getMonth() + 1).padStart(2, '0');
+                const d = String(now.getDate()).padStart(2, '0');
+                const today = m + d;
+                setSelectedId(allDates.some(i => i.id === today) ? today : "0302");
+            }, []);
+
+            const selectedIndex = allDates.findIndex(i => i.id === selectedId);
+            const selectedItem = allDates[selectedIndex] || allDates[0];
+
+            // 處理主區域換日手勢
+            const onMainTouchStart = (e) => { mainStartX.current = e.touches[0].clientX; };
+            const onMainTouchEnd = (e) => {
+                const diffX = mainStartX.current - e.changedTouches[0].clientX;
+                if (Math.abs(diffX) > 60) {
+                    if (diffX > 0 && selectedIndex < allDates.length - 1) setSelectedId(allDates[selectedIndex + 1].id);
+                    else if (diffX < 0 && selectedIndex > 0) setSelectedId(allDates[selectedIndex - 1].id);
+                }
+            };
+
+            // 處理日曆抽屜手勢
+            const onCalTouchStart = (e) => { calStartY.current = e.touches[0].clientY; e.stopPropagation(); };
+            const onCalTouchEnd = (e) => {
+                const diffY = calStartY.current - e.changedTouches[0].clientY;
+                if (Math.abs(diffY) > 40) {
+                    if (diffY > 0) setIsCalendarOpen(true);
+                    else setIsCalendarOpen(false);
+                }
+                e.stopPropagation();
+            };
+
+            return (
+                <div className="h-screen w-screen flex flex-col overflow-hidden select-none bg-slate-50/50">
+                    <header className="bg-white border-b border-slate-100 px-5 py-3 flex justify-between items-center shadow-sm shrink-0">
+                        <div className="flex flex-col">
+                            <h1 className="text-base font-black text-blue-600 leading-tight">3月幼兒餐點表</h1>
+                            <p className="text-[9px] text-slate-400 font-bold">左右滑動切換日期</p>
+                        </div>
+                        <div className="bg-slate-100 p-0.5 rounded-lg flex shrink-0">
+                            <button onClick={() => setViewMode('day')} className={`px-4 py-1.5 rounded-md text-[11px] font-black ${viewMode === 'day' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500'}`}>每日</button>
+                            <button onClick={() => setViewMode('week')} className={`px-4 py-1.5 rounded-md text-[11px] font-black ${viewMode === 'week' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500'}`}>清單</button>
+                        </div>
+                    </header>
+
+                    <main 
+                        className="flex-1 px-4 py-4 overflow-y-auto no-scrollbar pb-24"
+                        onTouchStart={onMainTouchStart}
+                        onTouchEnd={onMainTouchEnd}
+                    >
+                        {viewMode === 'day' ? (
+                            <div className="animate-in fade-in duration-300">
+                                <div className="text-center mb-4">
+                                    <p className="text-5xl font-black text-slate-900 leading-none">{selectedItem.day.split('/')[1]}</p>
+                                    <div className="bg-blue-600 text-white px-4 py-1 rounded-full text-[11px] font-black mt-2 inline-block shadow-md shadow-blue-200">星期{selectedItem.weekday}</div>
+                                </div>
+                                <div className="space-y-3">
+                                    <MealCard title="早點 08:30" iconName="coffee" color="amber" content={selectedItem.breakfast} />
+                                    <LunchCard lunch={selectedItem.lunch} />
+                                    <MealCard title="午點 15:30" iconName="clock" color="indigo" content={selectedItem.snack} />
+                                </div>
+                                <div className="mt-8 flex flex-col items-center opacity-10 gap-1">
+                                    <Icon name="move-horizontal" size={14}/>
+                                    <span className="text-[10px] font-black uppercase tracking-widest">滑動切換</span>
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="space-y-2 pb-12">
+                                {allDates.map(item => (
+                                    <div key={item.id} onClick={() => {setSelectedId(item.id); setViewMode('day');}} className={`p-4 rounded-2xl border flex justify-between items-center transition-all active:scale-[0.98] ${item.id === selectedId ? 'bg-blue-600 text-white border-blue-500 shadow-lg' : 'bg-white border-slate-100'}`}>
+                                        <span className="text-sm font-black">{item.day} 週{item.weekday}</span>
+                                        <span className={`text-[11px] font-bold truncate max-w-[150px] ${item.id === selectedId ? 'text-white/80' : 'text-slate-400'}`}>{item.lunch.dish1}</span>
+                                        <Icon name="chevron-right" size={14} className="opacity-30" />
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </main>
+
+                    {/* 日曆抽屜 */}
+                    <section 
+                        onTouchStart={onCalTouchStart}
+                        onTouchEnd={onCalTouchEnd}
+                        className={`fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-100 calendar-transition rounded-t-[2.5rem] shadow-[0_-15px_40px_rgba(0,0,0,0.12)] ${isCalendarOpen ? 'translate-y-0' : 'translate-y-[calc(100%-60px)]'}`}
+                    >
+                        <div onClick={() => setIsCalendarOpen(!isCalendarOpen)} className="flex flex-col items-center py-3 cursor-pointer">
+                            <div className="w-12 h-1.5 bg-slate-200 rounded-full mb-2"></div>
+                            <div className="flex items-center justify-between w-full px-8">
+                                <h3 className="text-[12px] font-black text-slate-800 flex items-center gap-2">
+                                    <Icon name="calendar" size={15} className="text-blue-500"/>
+                                    全月日曆預覽
+                                    {isCalendarOpen ? <Icon name="chevron-down" size={14} className="text-slate-300"/> : <Icon name="chevron-up" size={14} className="text-slate-300"/>}
+                                </h3>
+                                {!isCalendarOpen && (
+                                    <div className="flex items-center gap-1.5">
+                                        <span className="text-[10px] font-black text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">{selectedItem.day}</span>
+                                        <span className="text-[9px] font-bold text-slate-300 tracking-tighter">上滑展開</span>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+
+                        <div className="px-6 pb-12 bg-white">
+                            <div className="grid grid-cols-7 gap-1 text-center">
+                                {['日','一','二','三','四','五','六'].map(w => <div key={w} className="text-[10px] font-black text-slate-300 py-1.5">{w}</div>)}
+                                {Array.from({length: 31}).map((_, i) => {
+                                    const d = i + 1;
+                                    const id = `03${String(d).padStart(2, '0')}`;
+                                    const hasMenu = allDates.some(i => i.id === id);
+                                    return (
+                                        <div key={d} onClick={(e) => { e.stopPropagation(); if(hasMenu) {setSelectedId(id); setIsCalendarOpen(false);}}} className={`relative h-11 flex items-center justify-center rounded-xl text-[12px] font-bold transition-all ${hasMenu ? 'text-slate-700 active:scale-90 cursor-pointer' : 'text-slate-100'} ${id === selectedId ? 'bg-blue-600 text-white shadow-md' : 'hover:bg-slate-50'}`}>
+                                            {d}
+                                            {hasMenu && id !== selectedId && <div className="absolute bottom-1.5 w-1 h-1 bg-blue-300 rounded-full opacity-60"></div>}
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    </section>
+
+                    {isCalendarOpen && (
+                        <div onClick={() => setIsCalendarOpen(false)} className="fixed inset-0 bg-slate-900/10 backdrop-blur-[1px] z-30 transition-opacity"></div>
+                    )}
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
+
+
